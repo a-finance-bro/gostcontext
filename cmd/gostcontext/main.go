@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 
 	"github.com/a-finance-bro/gostcontext/capture"
 )
@@ -21,7 +22,7 @@ func init() { capture.LockMainThread() }
 
 func main() {
 	cfg := parseFlags()
-	eng := capture.New(capture.Options{
+	opts := capture.Options{
 		OutputDir:       cfg.OutputDir,
 		OCR:             cfg.OCREnabled,
 		AlwaysOCR:       cfg.AlwaysOCR,
@@ -29,7 +30,19 @@ func main() {
 		RegionW:         cfg.RegionW,
 		RegionH:         cfg.RegionH,
 		ScrollInterval:  cfg.ScrollInterval,
-	})
+	}
+	if cfg.Debug {
+		f, err := os.Create("gostcontext-debug.log")
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "could not open debug log:", err)
+			os.Exit(1)
+		}
+		defer f.Close()
+		opts.DebugLog = f
+		abs, _ := filepath.Abs("gostcontext-debug.log")
+		fmt.Printf("debug log → %s\n", abs)
+	}
+	eng := capture.New(opts)
 
 	if err := eng.InstallTap(); err != nil {
 		fmt.Fprintln(os.Stderr, permsHelp)

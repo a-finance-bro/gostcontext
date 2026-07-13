@@ -13,6 +13,7 @@ type Config struct {
 	RegionH        float64       // OCR crop height
 	ScrollInterval time.Duration // minimum gap between recorded scrolls
 	OpenFinder     bool          // reveal the session folder when done
+	Debug          bool          // write a raw + recorded event log for debugging
 }
 
 // Default returns the balanced defaults.

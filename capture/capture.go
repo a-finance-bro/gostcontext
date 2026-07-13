@@ -16,9 +16,11 @@ package capture
 
 import (
 	"fmt"
+	"io"
 	"math"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
@@ -92,6 +94,11 @@ type Options struct {
 	// it happens. It runs on the engine's worker goroutine, so keep it quick and
 	// make any fan-out (e.g. an SSE hub) goroutine-safe.
 	OnEvent func(Event)
+
+	// DebugLog, if set, receives a line for every raw native event received and
+	// every event actually recorded, so a dropped trigger can be traced. All
+	// writes come from the single worker goroutine.
+	DebugLog io.Writer
 }
 
 // DefaultOptions returns the balanced defaults shared with the CLI.
@@ -194,6 +201,7 @@ func (e *Engine) SetOptions(o Options) {
 	}
 	o.OutputDir = e.opts.OutputDir
 	o.OnEvent = e.opts.OnEvent
+	o.DebugLog = e.opts.DebugLog
 	e.opts = o
 }
 
@@ -358,10 +366,68 @@ func (e *Engine) onAppend(ev *session.Event) {
 		e.cnt.Marks++
 	}
 	cb := e.opts.OnEvent
+	dbg := e.opts.DebugLog
 	e.mu.Unlock()
+	if dbg != nil {
+		fmt.Fprintf(dbg, "%s  REC  %-9s %s\n", fmtTime(ev.T), ev.Kind, recDetail(ev))
+	}
 	if cb != nil {
 		cb(toView(ev))
 	}
+}
+
+// rawName maps a raw native event kind to a label for the debug log.
+func rawName(kind int) string {
+	switch kind {
+	case macos.KindClick:
+		return "click"
+	case macos.KindScroll:
+		return "scroll"
+	case macos.KindMouseUp:
+		return "mouseup"
+	case macos.KindCopy:
+		return "copy"
+	case macos.KindSelection:
+		return "selection"
+	case macos.KindValue:
+		return "value"
+	case macos.KindNav:
+		return "nav"
+	case macos.KindFocus:
+		return "focus"
+	}
+	return "?"
+}
+
+// dq quotes and truncates a payload string for one-line debug output.
+func dq(s string) string {
+	if s == "" {
+		return ""
+	}
+	s = strings.ReplaceAll(s, "\n", "⏎")
+	if len(s) > 80 {
+		s = s[:80] + "…"
+	}
+	return "\"" + s + "\""
+}
+
+func recDetail(ev *session.Event) string {
+	var b strings.Builder
+	add := func(k, v string) {
+		if v != "" {
+			fmt.Fprintf(&b, "%s=%s ", k, dq(v))
+		}
+	}
+	add("app", ev.Ctx.App)
+	add("win", ev.Ctx.Window)
+	add("url", ev.Ctx.URL)
+	add("role", ev.Ctx.Role)
+	add("text", ev.Ctx.Text)
+	add("ocr", ev.OCR)
+	add("payload", ev.Payload)
+	add("note", ev.Note)
+	add("label", ev.Label)
+	return strings.TrimSpace(b.String())
 }
 
 func (e *Engine) worker(rec *session.Recorder, dir string, start time.Time,
@@ -389,6 +455,10 @@ func (e *Engine) worker(rec *session.Recorder, dir string, start time.Time,
 
 	handle := func(ev macos.RawEvent) {
 		t := ev.T.Sub(start)
+		if opts.DebugLog != nil {
+			fmt.Fprintf(opts.DebugLog, "%s  RAW  %-9s x=%.0f y=%.0f %s\n",
+				fmtTime(t), rawName(ev.Kind), ev.X, ev.Y, dq(ev.Text))
+		}
 		switch ev.Kind {
 		case macos.KindClick:
 			downX, downY, haveDown = ev.X, ev.Y, true

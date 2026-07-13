@@ -17,6 +17,7 @@ func parseFlags() config.Config {
 	flag.BoolVar(&cfg.AlwaysOCR, "always-ocr", false, "OCR every click, even when Accessibility already has text")
 	noShots := flag.Bool("no-screenshots", false, "OCR but do not keep the region PNGs")
 	noOpen := flag.Bool("no-open", false, "do not reveal the session folder when done")
+	flag.BoolVar(&cfg.Debug, "debug", false, "write gostcontext-debug.log with every raw + recorded event")
 	scrollMS := flag.Int("scroll-interval", int(cfg.ScrollInterval/time.Millisecond),
 		"minimum gap between recorded scrolls, in milliseconds")
 	flag.Float64Var(&cfg.RegionW, "region-w", cfg.RegionW, "OCR crop width in points")
