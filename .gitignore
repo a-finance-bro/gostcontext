@@ -1,0 +1,15 @@
+# build output
+/bin/
+*.o
+*.a
+
+# recorded sessions (contain real on-screen content)
+/sessions/
+sessions/
+
+# go
+*.test
+*.out
+
+# macOS
+.DS_Store

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gostcontext_session id="session-20260709-142200" started_at="2026-07-09T14:22:00Z" app_version="0.1.0">
+  <meta>
+    <legend>Event-driven timeline. A focus event is a keyframe carrying only the app/window/url fields that changed; clicks carry the element resolved under the cursor plus optional OCR; scrolls are cursor-only deltas.</legend>
+  </meta>
+  <timeline>
+    <event t="00:02.100" kind="focus" trigger="session_start">
+      <app name="Google Chrome" bundle="com.google.Chrome"/>
+      <window title="Checkout — Storefront"/>
+      <url>https://app.example.com/checkout</url>
+      <sources>ax</sources>
+    </event>
+    <event t="00:02.100" kind="click">
+      <pointing role="AXButton">Place order</pointing>
+      <sources>ax</sources>
+      <cursor x="640" y="470"/>
+    </event>
+    <event t="00:04.200" kind="value">
+      <field role="AXTextField"/>
+      <sources>ax</sources>
+      <value>4242 4242 4242 4242</value>
+    </event>
+    <event t="00:06.400" kind="click">
+      <pointing role="AXStaticText"></pointing>
+      <sources>ax, ocr</sources>
+      <ocr region="cursor" image="screenshots/click-00_06_400.png">Card was declined (code 402).</ocr>
+      <cursor x="638" y="448"/>
+    </event>
+    <event t="00:07.800" kind="selection">
+      <sources>ax</sources>
+      <selection>Card was declined (code 402).</selection>
+    </event>
+    <event t="00:08.600" kind="copy">
+      <sources>ax</sources>
+      <copy>Card was declined (code 402).</copy>
+    </event>
+    <event t="00:09.800" kind="note">
+      <note>repro: declines every time with a valid test card</note>
+    </event>
+    <event t="00:13.200" kind="focus">
+      <app name="Visual Studio Code" bundle="com.microsoft.VSCode"/>
+      <window title="checkout.ts — storefront"/>
+      <sources>ax</sources>
+    </event>
+    <event t="00:13.200" kind="selection">
+      <sources>ax</sources>
+      <selection>await charge(card)</selection>
+    </event>
+    <event t="00:14.100" kind="drag">
+      <sources>ax</sources>
+      <drag fromX="512" fromY="360" toX="512" toY="372"/>
+    </event>
+    <event t="00:15.800" kind="scroll" mode="delta">
+      <cursor x="512" y="400"/>
+    </event>
+  </timeline>
+  <digest>
+    <duration>00:15.800</duration>
+    <counts focus="2" clicks="2" scrolls="1" selections="2" copies="1" values="1" drags="1" screenshots="1" notes="1" marks="0"/>
+    <apps>
+      <app>Google Chrome</app>
+      <app>Visual Studio Code</app>
+    </apps>
+    <urls>
+      <url>https://app.example.com/checkout</url>
+    </urls>
+  </digest>
+</gostcontext_session>
