@@ -40,8 +40,8 @@ reports, QA runs, walkthroughs, or handing a coding agent exactly what happened.
 - **Event-driven, not polling.** A passive Quartz event tap reacts to real mouse,
   scroll, and copy events; an `NSWorkspace` observer catches app switches; and a
   per-app Accessibility observer catches in-app changes that fire no OS event —
-  window/tab/title switches, text selections, and focused-field edits. Nothing is
-  recorded when nothing happens, and fast interactions are never missed.
+  window and title changes, text selections, and focused-field edits. Browser
+  tab changes depend on the app’s Accessibility notifications.
 - **Cursor-keyed resolution.** On each click, the Accessibility API resolves the
   exact element under the pointer — its role and text — plus the owning window and
   application. App and tab switches resolve the newly-frontmost window instead.
@@ -176,7 +176,7 @@ The native surface is small and lives in `internal/macos/bridge.m`:
 - **Vision** — `VNRecognizeTextRequest` for on-device OCR.
 
 Everything above that line is ordinary Go. `internal/session` has no macOS
-dependencies, so the timeline logic is fully unit-tested (`go test ./...`).
+dependencies, and includes tests for the timeline logic (`go test ./...`).
 
 ## Limitations
 
